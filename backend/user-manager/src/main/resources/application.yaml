@@ -1,6 +1,14 @@
 spring:
-    application:
-        name: "user-manager"
+  application:
+    name: "user-manager"
+  datasource:
+    url: jdbc:postgresql://localhost:5432/user_manager
+    username: postgres
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
 
 server:
-    port: 8080
+  port: 8080
