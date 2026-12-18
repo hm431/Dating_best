@@ -29,12 +29,14 @@ public class UserServiceImpl implements UserService {
     
     @Override
     public UserEntity getUserById(final Long id) {
+        log.info("Getting user with id: {}", id);
         return userRepository.findById(id)
             .orElseThrow(() -> new UserNotFoundException(id));
     }
 
     @Override
     public UserEntity createUser(final UserCreation userCreation) {
+        log.info("Creating user with email: {}", userCreation.email());
         existsByEmail(userCreation.email());
         var userEntity = userMapper.fromCreationToEntity(userCreation);
 
@@ -50,23 +52,26 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserEntity updateUser(final Long id, final UserModification userModification) {
+        log.info("Updating user with id: {}", id);
         existsByEmail(userModification.email());
 
         final var userEntity = getUserById(id);
-        if (userModification.email() != null && !userModification.email().equals(userEntity.getEmail())) {
-            existsByEmail(userModification.email());
+        if (!userModification.email().equals(userEntity.getEmail())) {
+            log.info("Updating user with new email: {}", userModification.email());
+            userMapper.applyModification(userModification, userEntity);
         }
-        userMapper.applyModification(userModification, userEntity);
 
         return userRepository.save(userEntity);
     }
 
     @Override
     public void deleteUser(final Long id) {
+        log.info("Deleting user with id: {}", id);
         userRepository.deleteById(id);
     }
 
     private void existsByEmail(final String email) {
+        log.info("Checking if user exists with email: {}", email);
         if (userRepository.existsByEmail(email)) {
             throw new UserAlreadyExistsException(email);
         }
